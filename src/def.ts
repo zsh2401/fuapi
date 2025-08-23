@@ -19,18 +19,18 @@ export interface StdAPI<
 export interface ArgAPI<DTO extends ZodBase> {
     path: string
     dtoSchema: DTO
-    voSchema?: void
+    voSchema?: never
 }
 
 export interface RetAPI<VO extends ZodBase> {
     path: string
-    dtoSchema?: void
+    dtoSchema?: never
     voSchema: VO
 }
 export interface PlainAPI {
     path: string
-    dtoSchema?: void
-    voSchema?: void
+    dtoSchema?: never
+    voSchema?: never
 }
 
 export function defineAPI<
