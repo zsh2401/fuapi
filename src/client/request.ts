@@ -31,7 +31,7 @@ export async function callAPI<
         'application/json'
     if (typeof req.api.dtoSchema === 'object') {
         try {
-            await (req.api.dtoSchema as ZodBase).parseAsync(
+            await (req.api.dtoSchema).parseAsync(
                 req.data
             )
         } catch (err: unknown) {
@@ -52,9 +52,7 @@ export async function callAPI<
         throw new APIError(resp.status, 'Unknown error')
     }
 
-    const result: Result<z.output<any>> = JSON.parse(
-        resp.data as string
-    )
+    const result: Result<z.output<any>> = resp.data
     console.log('Direct response data', result)
     // console.log(resp.data)
     if (typeof result.success !== 'boolean') {
@@ -68,7 +66,7 @@ export async function callAPI<
         if (req.api.voSchema) {
             try {
                 await (
-                    req.api.voSchema as ZodBase
+                    req.api.voSchema
                 ).parseAsync(result.data)
             } catch (err: unknown) {
                 console.error(
