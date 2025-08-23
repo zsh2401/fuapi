@@ -1,13 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 import type { Express, Request, Response } from 'express'
 import { z } from 'zod'
-import type {
-    StdAPI,
-    RetAPI,
-    PlainAPI,
-    ArgAPI,
-    ZodBase,
-} from '@/def'
+import type { API, ZodBase } from '@/def'
 import { ofError, ofSuccess, type Result } from '@/Result'
 
 /**
@@ -30,106 +24,32 @@ export interface Handler<
     (args: HandlerArgs<DTO>): HandlerResult<VO>
 }
 
-
-
-/**
- * Implement your <b>standard api</b> on express instance
- * @param express
- * @param api
- * @param handler
- */
 export function implApi<
-    DTO extends ZodBase,
-    VO extends ZodBase,
+    DTO extends ZodBase | undefined,
+    VO extends ZodBase | undefined,
 >(
     express: Express,
-    api: StdAPI<DTO, VO>,
-    handler: Handler<DTO, VO>,
+    api: API<DTO, VO>,
+    handler: Handler<
+        DTO extends ZodBase ? DTO : void,
+        VO extends ZodBase ? VO : void
+    >,
     onError?: (err: Error) => void
 ): void
-/**
- * Implement your <b>standard api</b> on express instance
- * @param impl
- */
 export function implApi<
-    DTO extends ZodBase,
-    VO extends ZodBase,
->(impl: {
-    express: Express
-    api: StdAPI<DTO, VO>
-    handler: Handler<DTO, VO>
-    onError?: (err: Error) => void
-}): void
-
-
-
-/**
- * Implement your <b>return value api</b> on express instance
- * @param express
- * @param api
- * @param handler
- */
-export function implApi<VO extends ZodBase>(
-    express: Express,
-    api: RetAPI<VO>,
-    handler: Handler<void, VO>,
-    onError?: (err: Error) => void
+    DTO extends ZodBase | undefined,
+    VO extends ZodBase | undefined,
+>(
+    impl: {
+        express: Express
+        api: API<DTO, VO>
+        handler: Handler<
+            DTO extends ZodBase ? DTO : void,
+            VO extends ZodBase ? VO : void
+        >
+        onError?: (err: Error) => void
+    }
 ): void
-/**
- * Implement your <b>return value api</b> on express instance
- * @param args
- */
-export function implApi<VO extends ZodBase>(args: {
-    express: Express
-    api: RetAPI<VO>
-    handler: Handler<void, VO>,
-    onError?: (err: Error) => void
-}): void
-
-
-
-
-/**
- * Implement your <b>receive arg api</b> on express instance
- */
-export function implApi<DTO extends ZodBase>(
-    express: Express,
-    api: ArgAPI<DTO>,
-    handler: Handler<DTO, void>,
-    onError?: (err: Error) => void
-): void
-/**
- * Implement your <b>receive arg api</b> on express instance
- * @param args
- */
-export function implApi<DTO extends ZodBase>(args: {
-    express: Express
-    api: ArgAPI<DTO>
-    handler: Handler<DTO, void>,
-    onError?: (err: Error) => void
-}): void
-
-
-
-
-/**
- * Implement your <b>plain api</b> on express instance
- */
-export function implApi(
-    express: Express,
-    api: PlainAPI,
-    handler: Handler<void, void>,
-    onError?: (err: Error) => void
-): void
-/**
- * Implement your <b>plain api</b> on express instance
- */
-export function implApi(args: {
-    express: Express
-    api: PlainAPI
-    handler: Handler<void, void>,
-    onError?: (err: Error) => void
-}): void
 
 export function implApi(...args: any[]) {
     if (args.length >= 3) {

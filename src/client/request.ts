@@ -1,40 +1,27 @@
-import type {
-    StdAPI,
-    RetAPI,
-    PlainAPI,
-    ArgAPI,
-    ZodBase,
-} from '@/def'
 import { z, ZodError } from 'zod'
 import _axios, { Axios, AxiosRequestConfig } from 'axios'
 import type { Result } from '@/Result'
 import { InvalidDTOError } from '@/InvalidDTOError'
 import { InvalidVOError } from '@/InvalidVOError'
 import { APIError } from '@/APIError'
-export interface RequestInfoWithArg<DTO extends ZodBase> {
-    api: StdAPI<DTO, any> | ArgAPI<DTO>
-    data: z.output<DTO>
+import { API, ZodBase } from '@/def'
+
+export interface RequestInfo<
+    DTO extends ZodBase | undefined,
+    VO extends ZodBase | undefined,
+> {
+    api: API<DTO, VO>
+    data: DTO extends ZodBase ? z.output<DTO> : void
     axios?: Axios
     requestConfig?: AxiosRequestConfig
 }
-export interface RequestInfoNoArg {
-    api: RetAPI<any> | PlainAPI
-    data: void
-    axios?: Axios
-    requestConfig?: AxiosRequestConfig
-}
+
 export async function callAPI<
-    DTO extends ZodBase,
-    VO extends ZodBase,
->(req: RequestInfoWithArg<DTO>): Promise<z.output<VO>>
-
-export async function callAPI<VO extends ZodBase>(
-    req: RequestInfoNoArg
-): Promise<z.output<VO>>
-
-export async function callAPI(
-    req: RequestInfoWithArg<any> | RequestInfoNoArg
-): Promise<any> {
+    DTO extends ZodBase | undefined,
+    VO extends ZodBase | undefined,
+>(
+    req: RequestInfo<DTO, VO>
+): Promise<VO extends ZodBase ? z.output<VO> : void> {
     const axios = req.axios ?? _axios
     const requestConfig = req.requestConfig ?? {}
     requestConfig.url = req.api.path

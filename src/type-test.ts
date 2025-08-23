@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAPI, RetAPI } from './def'
+import { defineAPI } from './def'
 import { implApi } from './server'
 import { clientOfAPI } from './client'
 
@@ -10,7 +10,7 @@ async function plain() {
     implApi({
         express: null!,
         api,
-        handler: async (req) => {},
+        handler: async (req) => { },
     })
     const client = clientOfAPI({
         api: api,
@@ -27,7 +27,16 @@ async function noArg() {
         express: null!,
         api,
         handler: async (req) => {
-            return { a: 'string' }
+            return { a: "a" }
+        },
+    })
+
+    implApi({
+        express: null!,
+        api,
+        // @ts-expect-error
+        handler: async (req) => {
+            return { b: "2asdfa" }
         },
     })
 
@@ -63,6 +72,12 @@ async function full() {
         voSchema: z.object({ a: z.string() }),
     })
 
+    implApi(null!, api,
+        // @ts-expect-error
+        async (req) => {
+            return null
+        })
+
     implApi(null!, api, async (req) => {
         return req.dto
     })
@@ -71,5 +86,10 @@ async function full() {
     })
     const result: { a: string } = await client({
         a: 'test',
+    })
+
+    await client({
+        // @ts-expect-error
+        a: 2401,
     })
 }
