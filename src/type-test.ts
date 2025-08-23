@@ -10,12 +10,12 @@ async function plain() {
     implApi({
         express: null!,
         api,
-        handler: async (req) => { },
+        handler: async (req) => {},
     })
     const client = clientOfAPI({
         api: api,
     })
-    const result: void = await client(undefined)
+    const result: void = await client()
 }
 async function noArg() {
     const api = defineAPI({
@@ -34,7 +34,7 @@ async function noArg() {
     const client = clientOfAPI({
         api: api,
     })
-    const result: { a: string } = await client(undefined)
+    const result: { a: string } = await client()
 }
 async function noRet() {
     const api = defineAPI({
