@@ -234,6 +234,157 @@ const client = clientOfAPI({
 })
 ```
 
+### 🌊 Server-Sent Events (SSE) Support
+
+fuapi supports real-time streaming with type-safe Server-Sent Events using POST requests for parameter passing.
+
+#### SSE API Definition
+
+```typescript
+import { defineSSEAPI, z } from 'fuapi'
+
+// Chat streaming with input parameters and typed events
+export const chatStreamApi = defineSSEAPI({
+    path: '/chat/stream',
+    dtoSchema: z.object({
+        message: z.string(),
+        userId: z.string(),
+    }),
+    eventSchema: z.object({
+        response: z.string(),
+        timestamp: z.string(),
+        isComplete: z.boolean(),
+    })
+})
+
+// Global notifications without input parameters
+export const notificationStreamApi = defineSSEAPI({
+    path: '/notifications',
+    eventSchema: z.object({
+        type: z.enum(['info', 'warning', 'error']),
+        message: z.string(),
+        timestamp: z.string(),
+    })
+})
+```
+
+#### Server Implementation
+
+```typescript
+import { implSSEApi } from 'fuapi'
+
+// Chat streaming implementation
+implSSEApi({
+    express: app,
+    api: chatStreamApi,
+    handler: async ({ dto, send, close, isActive }) => {
+        const { message, userId } = dto
+        
+        // Process message in chunks
+        const responses = await processMessage(message)
+        
+        for (const [index, chunk] of responses.entries()) {
+            if (!isActive()) break // Check if client disconnected
+            
+            await send({
+                response: chunk,
+                timestamp: new Date().toISOString(),
+                isComplete: index === responses.length - 1
+            })
+            
+            // Simulate processing delay
+            await new Promise(resolve => setTimeout(resolve, 500))
+        }
+        
+        close() // Close connection when done
+    },
+    onError: (err, req, res) => {
+        console.error('Chat stream error:', err)
+    }
+})
+
+// Global notifications implementation
+implSSEApi({
+    express: app,
+    api: notificationStreamApi,
+    handler: async ({ send, isActive }) => {
+        // Keep connection alive and send periodic notifications
+        const interval = setInterval(async () => {
+            if (!isActive()) {
+                clearInterval(interval)
+                return
+            }
+            
+            await send({
+                type: 'info',
+                message: 'System status: OK',
+                timestamp: new Date().toISOString()
+            })
+        }, 30000) // Every 30 seconds
+        
+        // Clean up interval when connection closes
+        return () => clearInterval(interval)
+    }
+})
+```
+
+#### Client Usage
+
+```typescript
+import { sseClientOfAPI } from 'fuapi'
+
+// Create chat stream client
+const chatClient = sseClientOfAPI({
+    api: chatStreamApi,
+    baseUrl: 'https://api.example.com'
+})
+
+// Use chat client
+const abortController = new AbortController()
+
+await chatClient(
+    { message: 'Explain quantum computing', userId: 'user123' },
+    {
+        onMessage: (event) => {
+            console.log('Response:', event.response)
+            if (event.isComplete) {
+                console.log('Chat completed')
+            }
+        },
+        onError: (error) => {
+            console.error('Chat error:', error)
+        },
+        onOpen: () => {
+            console.log('Chat stream connected')
+        },
+        onClose: () => {
+            console.log('Chat stream closed')
+        },
+        signal: abortController.signal
+    }
+)
+
+// Create notifications client (no parameters)
+const notificationClient = sseClientOfAPI({
+    api: notificationStreamApi,
+    baseUrl: 'https://api.example.com'
+})
+
+await notificationClient({
+    onMessage: (notification) => {
+        console.log(`[${notification.type}] ${notification.message}`)
+    }
+})
+```
+
+#### Advanced SSE Features
+
+- **POST-based Parameters** - Unlike standard EventSource, supports request bodies
+- **Type Safety** - Full TypeScript inference for input parameters and event data
+- **Enhanced Error Handling** - Structured error events with proper error types
+- **Connection Management** - AbortController support and automatic reconnection
+- **Page Visibility** - Automatic pause/resume when page becomes hidden/visible
+
 ### 🎯 Type Safety Benefits
 
 1. **Compile-time Checking** - Frontend and backend errors synchronously when API interface changes

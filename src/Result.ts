@@ -1,4 +1,4 @@
-import { APIError } from './APIError'
+import { APIError } from './errors/APIError'
 
 /**
  * Result wrapper type for API responses that provides a standardized way to handle both successful and failed operations.
@@ -8,6 +8,11 @@ import { APIError } from './APIError'
  */
 export type Result<VO> = SuccessResult<VO> | FailedResult
 
+
+export type SSEResult<VO> = {
+    done: boolean
+    chunk: VO
+}
 /**
  * Represents a successful API operation result containing the response data.
  * 

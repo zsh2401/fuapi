@@ -51,10 +51,14 @@
         "node": ">=20"
     },
     "peerDependencies": {
-        "express": "^5.1.0"
+        "express": "^5.1.0",
+        "@microsoft/fetch-event-source": "^0.2.1"
     },
     "peerDependenciesMeta": {
         "express": {
+            "optional": true
+        },
+        "@microsoft/fetch-event-source": {
             "optional": true
         }
     },

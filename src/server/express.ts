@@ -1,13 +1,14 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 import type { Express, Request, Response } from 'express'
 import { z } from 'zod'
-import type { API, ZodBase } from '@/def'
 import { ofError, ofSuccess, type Result } from '@/Result'
+import { ZodBase } from '@/types'
+import { StdAPI } from '@/api-types'
 
 /**
  * Arguments passed to an Express handler for an API endpoint.
  */
-export interface HandlerArgs<DTO extends ZodBase | void> {
+export interface ExpressHandlerArgs<DTO extends ZodBase | void> {
     /** The Express request object. */
     request: Request
     /** The Express response object. */
@@ -19,7 +20,7 @@ export interface HandlerArgs<DTO extends ZodBase | void> {
 /**
  * The expected result from an API handler, which is a Promise resolving to the Value Object (VO) or void.
  */
-export type HandlerResult<VO extends ZodBase | void> =
+export type ExpressHandlerResult<VO extends ZodBase | void> =
     VO extends ZodBase
     ? Promise<z.output<VO>>
     : Promise<void>
@@ -29,44 +30,24 @@ export type HandlerResult<VO extends ZodBase | void> =
  * @param args The handler arguments, including request, response, and DTO.
  * @returns A Promise that resolves with the response data (VO) or void.
  */
-export interface Handler<
+export interface ExpressHandler<
     DTO extends ZodBase | void,
     VO extends ZodBase | void,
 > {
-    (args: HandlerArgs<DTO>): HandlerResult<VO>
+    (args: ExpressHandlerArgs<DTO>): ExpressHandlerResult<VO>
 }
-
-/**
- * Implements a type-safe API endpoint on an Express instance.
- * @param express The Express application instance.
- * @param api The API definition created by `defineAPI`.
- * @param handler The handler function that implements the API logic.
- * @param onError An optional callback for handling errors.
- */
-export function implApi<
-    DTO extends ZodBase | undefined,
-    VO extends ZodBase | undefined,
->(
-    express: Express,
-    api: API<DTO, VO>,
-    handler: Handler<
-        DTO extends ZodBase ? DTO : void,
-        VO extends ZodBase ? VO : void
-    >,
-    onError?: (err: Error) => void
-): void
 /**
  * Implements a type-safe API endpoint on an Express instance using a configuration object.
  * @param impl An object containing the Express instance, API definition, handler, and optional error callback.
  */
-export function implApi<
+export function expressImpl<
     DTO extends ZodBase | undefined,
     VO extends ZodBase | undefined,
 >(
     impl: {
         express: Express
-        api: API<DTO, VO>
-        handler: Handler<
+        api: StdAPI<DTO, VO>
+        handler: ExpressHandler<
             DTO extends ZodBase ? DTO : void,
             VO extends ZodBase ? VO : void
         >
@@ -116,7 +97,7 @@ function _implApi(
     // Register POST endpoint with Express (fuapi uses POST for all operations)
     express.post(api.path, async (request, response) => {
         // Initialize handler arguments with request context and placeholder DTO
-        const args: HandlerArgs<z.output<any>> = {
+        const args: ExpressHandlerArgs<z.output<any>> = {
             request,
             response,
             dto: {} as z.output<any>,

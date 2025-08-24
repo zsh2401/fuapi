@@ -3,7 +3,7 @@ import _axios, { Axios, AxiosRequestConfig } from 'axios'
 import type { Result } from '@/Result'
 import { InvalidDTOError } from '@/InvalidDTOError'
 import { InvalidVOError } from '@/InvalidVOError'
-import { APIError } from '@/APIError'
+import { APIError } from '@/errors/APIError'
 import { API, ZodBase } from '@/def'
 
 /**
@@ -38,7 +38,7 @@ export async function callAPI<
     // Use provided Axios instance or fall back to default instance
     const axios = req.axios ?? _axios
     const requestConfig = req.requestConfig ?? {}
-    
+
     // Configure request according to fuapi standards
     requestConfig.url = req.api.path
     requestConfig.method = 'post'  // fuapi uses POST for all API operations

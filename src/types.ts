@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { ZodBase } from './def'
+
+/**
+ * Base type for Zod object schemas used in API definitions.
+ */
+export type ZodBase = z.ZodObject<any, any, any, any>
 
 /**
  * Type utility to extract the return type from an API definition.

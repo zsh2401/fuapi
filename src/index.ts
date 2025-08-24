@@ -33,13 +33,10 @@
  * const user = await client({ id: '123' }) // Fully typed
  * ```
  */
-
-export * from './def'             // API definition utilities (defineAPI, API types)
 export * from './server'          // Server-side implementation utilities (implApi)
 export * from './client'          // Client-side request utilities (clientOfAPI, callAPI)
 export * from './Result'          // Result wrapper types and functions (Result, ofSuccess, ofError)
 export * from 'zod'               // Re-export Zod for schema validation
-export * from './InvalidDTOError' // DTO validation error class
-export * from './InvalidVOError'  // VO validation error class
-export * from './APIError'        // General API error class
+export * from './errors'
 export * from './types'           // Type utilities (ReturnType, ArgType)
+export * from './sse'             // Server-Sent Events utilities (defineSSEAPI, implSSEApi, sseClientOfAPI)
