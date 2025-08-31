@@ -24,3 +24,4 @@
  */
 export * from './request'  // Core request functionality (callAPI)
 export * from './use'      // High-level client factory functions (clientOfAPI)
+export * from './call'

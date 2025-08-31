@@ -39,4 +39,3 @@ export * from './Result'          // Result wrapper types and functions (Result,
 export * from 'zod'               // Re-export Zod for schema validation
 export * from './errors'
 export * from './types'           // Type utilities (ReturnType, ArgType)
-export * from './sse'             // Server-Sent Events utilities (defineSSEAPI, implSSEApi, sseClientOfAPI)

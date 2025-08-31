@@ -1,3 +1,7 @@
+/**
+ * 异步队列
+ * @param E 队列元素类型
+ */
 export class AsyncQueue<E> {
     private queue: E[] = [];
     private waiting: ((value: E) => void)[] = [];

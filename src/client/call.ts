@@ -122,6 +122,6 @@ export async function call(driver: IDriver, api: any, dto?: any): Promise<any> {
                 }
             }
         }
-        return asGenerator()
+        return asGenerator() satisfies AsyncGenerator<unknown>
     }
 }

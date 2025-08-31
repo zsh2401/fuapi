@@ -112,3 +112,12 @@ export function ofError<D>(error: unknown): Result<D> {
         }
     }
 }
+
+export async function go<D>(fn: () => Promise<D>): Promise<Result<D>> {
+    try {
+        const data = await fn()
+        return ofSuccess(data)
+    } catch (err: unknown) {
+        return ofError(err)
+    }
+}

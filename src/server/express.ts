@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 import type { Express, Request, Response } from 'express'
 import { z } from 'zod'
-import { ofError, ofSuccess, type Result } from '@/Result'
+import { go, ofError, ofSuccess, type Result } from '@/Result'
 import { ZodBase } from '@/types'
-import { StdAPI } from '@/api-types'
+import { ArgAPI, PlainAPI, RetAPI, StdAPI } from '@/api-types'
+import { APIError } from '@/errors'
 
 /**
  * Arguments passed to an Express handler for an API endpoint.
@@ -36,41 +37,40 @@ export interface ExpressHandler<
 > {
     (args: ExpressHandlerArgs<DTO>): ExpressHandlerResult<VO>
 }
-/**
- * Implements a type-safe API endpoint on an Express instance using a configuration object.
- * @param impl An object containing the Express instance, API definition, handler, and optional error callback.
- */
-export function expressImpl<
-    DTO extends ZodBase | undefined,
-    VO extends ZodBase | undefined,
->(
-    impl: {
+
+export function expressImpl
+    <DTO extends ZodBase, VO extends ZodBase>(impl: {
         express: Express
         api: StdAPI<DTO, VO>
-        handler: ExpressHandler<
-            DTO extends ZodBase ? DTO : void,
-            VO extends ZodBase ? VO : void
-        >
+        handler: ExpressHandler<DTO, VO>
+        onError?: (err: Error) => void
+    }): void;
+export function expressImpl
+    <DTO extends ZodBase>(impl: {
+        express: Express
+        api: ArgAPI<DTO>
+        handler: ExpressHandler<DTO, void>
         onError?: (err: Error) => void
     }
-): void
+    ): void
+export function expressImpl
+    <VO extends ZodBase>(impl: {
+        express: Express
+        api: RetAPI<VO>
+        handler: ExpressHandler<void, VO>
+        onError?: (err: Error) => void
+    }): void
+export function expressImpl(impl: {
+    express: Express
+    api: PlainAPI
+    handler: ExpressHandler<void, void>
+    onError?: (err: Error) => void
+}): void
 
-/**
- * Implementation function that handles both overloads of implApi.
- * Normalizes the different parameter formats and delegates to the internal _implApi function.
- * This allows for both direct parameter passing and object-based configuration.
- */
-export function implApi(...args: any[]) {
-    if (args.length >= 3) {
-        // Direct parameter version: implApi(express, api, handler, onError?)
-        const [express, api, handler, onError] = args
-        _implApi(express, api, handler, onError ?? (() => { }))
-    } else {
-        // Object parameter version: implApi({ express, api, handler, onError? })
-        const { express, api, handler, onError } = args[0]
-        _implApi(express, api, handler, onError ?? (() => { }))
-    }
+export function expressImpl(impl: any): void {
+    _implApi(impl.express, impl.api, impl.handler, impl.onError ?? (() => { }))
 }
+
 /**
  * Internal implementation function that registers an API endpoint with Express.
  * This function handles the complete request lifecycle including:
@@ -125,12 +125,20 @@ function _implApi(
             }
             // Execute user handler and wrap successful result
             result = ofSuccess(await handler(args))
+            response.status(200)
         } catch (err: unknown) {
+
             // Handle any errors that occurred during processing
             if (err instanceof Error) {
                 onError(err)
             } else {
                 onError(new Error(`Unknown error ${err as any}`))
+            }
+
+            if (err instanceof APIError) {
+                response.status(err.code)
+            } else {
+                response.status(500)
             }
             // Convert error to standardized Result format for consistent API responses
             result = ofError(err)
@@ -138,7 +146,7 @@ function _implApi(
         // Send standardized JSON response with Result wrapper
         const str = JSON.stringify(result)
         response.setHeader(
-            'Content-Type',
+            'content-type',
             'application/json'
         )
         response.send(str)

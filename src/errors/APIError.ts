@@ -1,3 +1,5 @@
+import { HttpStatusCode } from "axios";
+
 /**
  * Custom error class for API-related errors in the fuapi framework.
  * Extends the base Error class with an additional numeric error code for better error handling.
@@ -27,7 +29,7 @@ export class APIError extends Error {
      * @param msg - Human-readable error message describing the error
      */
     constructor(
-        public readonly code: number,
+        public readonly code: HttpStatusCode,
         msg: string
     ) {
         super(msg)

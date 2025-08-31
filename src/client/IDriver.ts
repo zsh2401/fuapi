@@ -5,10 +5,14 @@ export interface RequestInfo {
     requestBody?: string
 }
 export type JSONValue = any
-export interface SSEChunk {
-    done: boolean
-    errorMsg: string | undefined
+export type SSEChunk = {
+    done: true
+} | {
+    done: false
     value: JSONValue
+} | {
+    done: false
+    errorMsg: string
 }
 export interface RespCallback {
     (chunk: SSEChunk): void
